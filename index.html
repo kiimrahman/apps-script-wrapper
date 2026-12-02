@@ -18,7 +18,7 @@
 
         iframe {
             width: 100%;
-            height: 100vh;
+            height: 100%;
             border: none;
             display: block;
         }
@@ -88,16 +88,17 @@
                 "https://script.google.com/macros/s/AKfycbx8OvckLh4mWsQuBSdrL7HRIhkJivCwsmM9wn-T3i-FufruM5hVX7VYkjYoLXvQxaEk/exec",
 
             "/bungsu/absensi":
-                "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec"
-                
+                "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec",
+
             "/bungsu/absensi/admin":
                 "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec?page=admin"
         };
 
         // Aplikasi yang dibuka langsung (tidak di dalam iframe).
         // Halaman Apps Script menolak ditampilkan di iframe pihak ketiga,
-        // dan kamera serta GPS lebih mungkin berfungsi di halaman utama.
-        const BUKA_LANGSUNG = ["/bungsu/absen"];
+        // dan kamera lebih mungkin berfungsi di halaman utama.
+        // Hapus path dari daftar ini kalau mau kembali ke mode iframe.
+        const BUKA_LANGSUNG = ["/bungsu/absensi"];
 
         // Hilangkan "/" terakhir
         const currentPath =
