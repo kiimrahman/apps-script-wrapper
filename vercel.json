@@ -11,6 +11,10 @@
     {
       "source": "/bungsu/:path*",
       "destination": "/"
+    },
+    {
+      "source": "/laoli/:path*",
+      "destination": "/"
     }
   ]
 }
