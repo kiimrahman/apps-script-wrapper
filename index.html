@@ -3,41 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#ffffff">
     <title>Kiimrahman</title>
-
     <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #fff;
-        }
-
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
-
-        #error {
-            display: none;
-            font-family: Arial, sans-serif;
-            padding: 40px;
-            text-align: center;
-        }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+        iframe { width: 100%; height: 100%; border: none; display: block; }
+        #loading, #error { font-family: Arial, sans-serif; text-align: center; }
+        #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 24px; }
+        #error { display: none; padding: 40px; }
+        #loading[hidden] { display: none; }
+        .spin { width: 36px; height: 36px; border: 4px solid #eee; border-top-color: #333; border-radius: 50%; animation: s .8s linear infinite; }
+        @keyframes s { to { transform: rotate(360deg); } }
+        button { padding: 10px 20px; font-size: 16px; }
     </style>
 </head>
-
 <body>
+    <iframe id="app" title="Aplikasi" allow="camera; geolocation"></iframe>
 
-    <iframe
-        id="app"
-        allow="camera; geolocation">
-    </iframe>
+    <div id="loading">
+        <div class="spin"></div>
+        <p id="msg">Memuat aplikasi…</p>
+        <button id="retry" hidden onclick="location.reload()">Muat ulang</button>
+    </div>
 
     <div id="error">
         <h2>Aplikasi tidak ditemukan</h2>
@@ -46,59 +33,49 @@
 
     <script>
         const APPS = {
-
-            // KATTAPA
-            "/kattapa/stok":
-                "https://script.google.com/macros/s/AKfycbyvXJaxyzstD7po_0VW5kEdSSUrN3falCYYpgyLeVw7ojLZ9qYUT-EbBDU5CS4tqq21/exec",
-
-            "/kattapa/kasir":
-                "https://script.google.com/macros/s/AKfycbymGVRjms72RK1z6pFxsW6yzpujtm9NnjjfxOIyx8zPEj2Y2LLAzne6U2cyccBNwYgsZQ/exec",
-
-
-            // MEYCOOKIES
-            "/meycookies/stok":
-                "https://script.google.com/macros/s/AKfycby6GuC2569Y4yjsuesH7JHmQzSDJ7q8s132Pz_Fs8w8n2USlR3p9s7bhTdY5RPcuOnJ/exec",
-
-            "/meycookies/kasir":
-                "https://script.google.com/macros/s/AKfycbwuPXVG1Gsuj_uiRvnyUQaiVXiC7mRD1x8RfLND3RDdd_keBOPQ_ZCnZYvgWcL1k81hYQ/exec",
-
-
-            // BUNGSU
-            "/bungsu/stok":
-                "https://script.google.com/macros/s/AKfycbzUHT_a3lr4gJOJx8m90Iio7xXli_OFWRZ3LwQompEmz-wdzkpUuITrV_OHyY1JKzBFug/exec",
-
-            "/bungsu/kasir":
-                "https://script.google.com/macros/s/AKfycbx8OvckLh4mWsQuBSdrL7HRIhkJivCwsmM9wn-T3i-FufruM5hVX7VYkjYoLXvQxaEk/exec",
-
-            "/bungsu/absensi":
-                "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec",
-
-            "/bungsu/absensi/admin":
-                "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec?page=admin",
-                
-            "/laoli/shipment-tracker":
-                "https://script.google.com/macros/s/AKfycbxDj6NwzrrwvSYFXKinY0LU--pBVra-AZwO5jebqoamI3DYV9yyn2OYZr2XtREGhA7o_Q/exec",
+            "/kattapa/stok": "https://script.google.com/macros/s/AKfycbyvXJaxyzstD7po_0VW5kEdSSUrN3falCYYpgyLeVw7ojLZ9qYUT-EbBDU5CS4tqq21/exec",
+            "/kattapa/kasir": "https://script.google.com/macros/s/AKfycbymGVRjms72RK1z6pFxsW6yzpujtm9NnjjfxOIyx8zPEj2Y2LLAzne6U2cyccBNwYgsZQ/exec",
+            "/meycookies/stok": "https://script.google.com/macros/s/AKfycby6GuC2569Y4yjsuesH7JHmQzSDJ7q8s132Pz_Fs8w8n2USlR3p9s7bhTdY5RPcuOnJ/exec",
+            "/meycookies/kasir": "https://script.google.com/macros/s/AKfycbwuPXVG1Gsuj_uiRvnyUQaiVXiC7mRD1x8RfLND3RDdd_keBOPQ_ZCnZYvgWcL1k81hYQ/exec",
+            "/bungsu/stok": "https://script.google.com/macros/s/AKfycbzUHT_a3lr4gJOJx8m90Iio7xXli_OFWRZ3LwQompEmz-wdzkpUuITrV_OHyY1JKzBFug/exec",
+            "/bungsu/kasir": "https://script.google.com/macros/s/AKfycbx8OvckLh4mWsQuBSdrL7HRIhkJivCwsmM9wn-T3i-FufruM5hVX7VYkjYoLXvQxaEk/exec",
+            "/bungsu/absensi": "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec",
+            "/bungsu/absensi/admin": "https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec?page=admin",
+            "/laoli/shipment-tracker": "https://script.google.com/macros/s/AKfycbxDj6NwzrrwvSYFXKinY0LU--pBVra-AZwO5jebqoamI3DYV9yyn2OYZr2XtREGhA7o_Q/exec"
         };
 
-        // Hilangkan "/" terakhir
-        const currentPath =
-            window.location.pathname.replace(/\/$/, "") || "/";
+        const $ = id => document.getElementById(id);
 
-        const appUrl = APPS[currentPath];
+        // Huruf besar, garis miring ganda, dan garis miring di akhir tetap dikenali
+        const path = location.pathname.toLowerCase()
+            .replace(/\/{2,}/g, "/")
+            .replace(/\/+$/, "") || "/";
 
-        if (appUrl && appUrl.startsWith("https://")) {
+        if (APPS[path]) {
+            const url = new URL(APPS[path]);
 
-            // Semua aplikasi selalu di dalam iframe,
-            // jadi address bar tetap di domain ini.
-            document.getElementById("app").src = appUrl;
+            // Teruskan parameter URL, tanpa menimpa parameter bawaan (mis. page=admin)
+            const locked = new Set(url.searchParams.keys());
+            new URLSearchParams(location.search).forEach((value, key) => {
+                if (!locked.has(key)) url.searchParams.append(key, value);
+            });
+            url.searchParams.set("_refresh", Date.now());
 
+            const slow = setTimeout(() => {
+                $("msg").textContent = "Koneksi lambat. Tunggu sebentar atau muat ulang.";
+                $("retry").hidden = false;
+            }, 20000);
+
+            $("app").addEventListener("load", () => {
+                clearTimeout(slow);
+                $("loading").hidden = true;
+            });
+            $("app").src = url.href;
         } else {
-
-            document.getElementById("app").style.display = "none";
-            document.getElementById("error").style.display = "block";
-
+            $("app").style.display = "none";
+            $("loading").hidden = true;
+            $("error").style.display = "block";
         }
     </script>
-
 </body>
 </html>
